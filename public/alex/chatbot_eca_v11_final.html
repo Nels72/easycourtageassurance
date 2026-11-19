@@ -777,9 +777,9 @@ function showAddress(cb) {
     addrTimer = setTimeout(async () => {
       try {
         let feats = [];
-        const r = await fetch('https://api-adresse.data.gouv.fr/search/?q='+encodeURIComponent(q)+'&limit=5&type=housenumber');
+        const r = await fetch('https://data.geopf.fr/geocodage/search?q='+encodeURIComponent(q)+'&index=address&limit=5&type=housenumber');
         const data = await r.json(); feats = data.features || [];
-        if (!feats.length) { const r2 = await fetch('https://api-adresse.data.gouv.fr/search/?q='+encodeURIComponent(q)+'&limit=5'); const d2 = await r2.json(); feats = d2.features || []; }
+        if (!feats.length) { const r2 = await fetch('https://data.geopf.fr/geocodage/search?q='+encodeURIComponent(q)+'&index=address&limit=5'); const d2 = await r2.json(); feats = d2.features || []; }
         sugg.innerHTML = '';
         if (!feats.length) { sugg.classList.add('hidden'); return; }
         feats.forEach(f => {
