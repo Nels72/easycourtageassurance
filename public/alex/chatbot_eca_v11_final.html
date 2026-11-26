@@ -402,6 +402,15 @@ function apresConducteur(d) {
 }
 function indexEtape(id) { return S.findIndex(x => x.id === id); }
 
+/* E-mail partagé par plusieurs fiches (2026-11-26) : profils à proposer, bornés à la liste connue, sans nom.
+   Moins de deux : rien à demander, le parcours reste celui d'avant. */
+function profilsPartages(result) {
+  const connus = ['Particulier', 'Professionnel', 'Entreprise'];
+  const recus = result && Array.isArray(result.profils) ? result.profils : [];
+  const p = connus.filter(x => recus.includes(x));
+  return p.length > 1 ? p : [];
+}
+
 /* ── Steps ── */
 const S = [
   // 0 - Accueil
@@ -1314,6 +1323,20 @@ async function runStep(idx, isBack=false) {
       setAlexState('thinking'); await showTyping(200);
       await botMsg('Parfait, je vous ai retrouv\u00e9(e) \ud83d\ude4c Vos coordonn\u00e9es sont d\u00e9j\u00e0 enregistr\u00e9es.', 650);
       setAlexState('idle');
+      // Plusieurs fiches portent cet e-mail : le profil concerné se demande, sans jamais citer un nom.
+      const partages = profilsPartages(result);
+      if (partages.length) {
+        setAlexState('thinking'); await showTyping(200);
+        await botMsg('Cette adresse est associ\u00e9e \u00e0 plusieurs profils. Votre demande concerne\u2026 ?', 650);
+        setAlexState('idle');
+        showOpts(partages, async choice => {
+          history.push(idx);
+          await userMsg(choice, idx);
+          D.profil = choice;
+          runStep(s.next_found(D));
+        });
+        return;
+      }
       history.push(idx);
       runStep(s.next_found(D));
     } else {
